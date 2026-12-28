@@ -1,24 +1,44 @@
 # העולם של נועם — daily run (Ori is not asked anything about videos)
 
-Repo: github.com/oriafiasdev/noam-world, branch claude/project-thread-yljbtz (clone at /home/user/noam-world).
-Voices: Microsoft Edge neural Hebrew voices (engine/voices.py casting). Microsoft is blocked in the Claude
-sandbox, so GitHub Actions (.github/workflows/tts.yml) makes the clips into cache/edge/*.mp3 on every push
-that touches episodes/ and commits them back. Rendering happens locally.
+Since Dec 29, 2026 the channel posts ONE 3D video a day (Ori's choice, Dec 28), ~90–100 s, 16:9, at 17:00 Asia/Jerusalem.
+Each daily run makes the NEXT day's episode, so there is always one day of buffer.
+The old 2D engine (engine/render.py, episodes/) is retired except for the voice code.
 
-1. Setup: `pip install --break-system-packages numpy pillow` (Pillow with raqm for RTL), ffmpeg.
-2. Read BIBLE.md, data/state.json (Noam height level, next ids, slots), data/log.json.
-3. Write the day's 2 long episodes (3–5 min, 16:9) and 1 Short (45–90 s, 9:16) as episodes/epNNN.py / sNNN.py,
-   copying ep001/ep002/s001. `start_level` from state.json. Lines are `say=[char, text]`; an optional third
-   item in Hebrew with niqqud overrides what the voice reads (use for words the voice misreads).
-4. `git add episodes && git commit && git push`, then wait for the "voices" workflow run on the branch to finish
-   (`gh api repos/oriafiasdev/noam-world/actions/runs?per_page=1`), then `git pull`.
-   `python3 engine/edge_gen.py episodes/X.py --dry` lists clips still missing.
-5. QA stills: `python3 engine/render.py episodes/X.py --stills t1,t2`. Render: `python3 engine/render.py episodes/X.py`
-   (exits 2 listing lines without voice). Thumbnail: `python3 engine/thumb.py videos/X.mp4 <sec> "<l1>" "<l2>" thumbs/X.jpg 0.25`.
-6. Zernio: create_media_upload → curl PUT file → complete_media_upload. create_post: platforms=[{platform:youtube,
-   accountId:6b326d1fed711c3d97de41d7, platformOptions:{title, visibility:public, madeForKids:true,
-   containsSyntheticMedia:false, categoryId:'23'}}], mediaItems=[{type:video,url,thumbnail}], content=description,
-   tags, scheduledFor local, timezone Asia/Jerusalem, externalId=id, idempotencyKey=noam-<id>-<date>.
-   list_posts first to avoid duplicates. NEVER account 6b1f03cb1f66a183c534111a (Blorp Toons).
-7. Slots (Asia/Jerusalem): Short 14:00, long 16:30 and 18:30. Ori (Dec 28): never ask approval for videos.
-8. Update data/log.json and data/state.json, commit, push.
+Repo: github.com/oriafiasdev/noam-world (public, so GitHub Actions minutes are free), branch claude/project-thread-yljbtz,
+clone at /home/user/noam-world.
+
+## Tools
+- Voices: Microsoft Edge Hebrew voices, casting in engine/voices.py (Noam = Avri-based "B", picked by Ori). The
+  `voices` workflow makes clips into cache/edge on every push touching episodes3d/ and commits them back.
+- 3D: Blender as a Python module (`pip install --break-system-packages bpy==5.3.1`), Cycles CPU, fast GI.
+  anim3d/lib3d.py = characters (noam, yoav, maayan, roi, dad, mom), the world (Noam's mug house 'room',
+  the top-rack 'street', sky with clouds by mood happy/sad/gray). anim3d/director.py = episode -> animation + camera.
+- Render: workflow `render3d` (20 machines in parallel) starts when anim3d/render-request.txt changes
+  (`episode=episodes3d/e3dNNN.py`, `samples=14`, `res=100`). ~100 s of video takes about 70–90 minutes.
+  It commits anim3d/video/<id>.mp4 and <id>.json (with end_level).
+
+## Steps
+1. Read BIBLE.md (characters, rules, fixed opening and closing lines, kid-safety rules), data/state.json
+   (noam_level, next_3d id), data/log.json (avoid repeating situations).
+2. Write episodes3d/e3dNNN.py by copying e3d001.py. Format: scenes [{place: 'room'|'street', cast: {char: (x, y[, z])},
+   beats: [...]}]. Beat keys: say=[char, text] (+ to=char|'cam', cam='close'|'two'|'wide'|'low'), walk=char + to=(x,y)
+   [+ run], do=action or [(action, who)], who=, with=, sky=True (cloud cutaway), pause=sec.
+   Actions: wave point_up point think jump shrug high_five coin slap shock laugh nod shake look_up float land spin freeze.
+   Room area: x -1.0..1.6, y -0.6..1.0 (bed at x<-1.05, desk at x>1.05,y>0.8); door at (0, 2.3).
+   Street: noam enters at (0, 3.35); action around y 5.5–7, x -2..2. Keep 2–4 characters per scene.
+   Target 90–100 s (`python3 anim3d/director.py episodes3d/e3dNNN.py --info`). start_level = state noam_level.
+3. Commit + push; wait for the `voices` run to finish; `git pull`; `python3 engine/edge_gen.py episodes3d/e3dNNN.py --dry`
+   must say 0 missing.
+4. Framing check: `python3 anim3d/director.py episodes3d/e3dNNN.py --still f1,f2,... --res 25 --samples 6`
+   (stills in anim3d/out/<id>/), look at them, fix positions/cam presets.
+5. Edit anim3d/render-request.txt to the new episode, push, wait for `render3d` (check with
+   `gh api repos/oriafiasdev/noam-world/actions/runs?per_page=3`), `git pull`.
+6. Thumbnail: `python3 engine/thumb.py anim3d/video/<id>.mp4 <sec> "<line1>" "<line2>" thumbs/<id>.jpg 0.25`.
+7. Zernio: create_media_upload -> curl PUT -> complete_media_upload for video and thumbnail.
+   create_post: platforms=[{platform:youtube, accountId:6b326d1fed711c3d97de41d7, platformOptions:{title,
+   visibility:public, madeForKids:true, containsSyntheticMedia:false, categoryId:'23'}}], mediaItems=[{type:video,url,thumbnail}],
+   content=description, tags, scheduledFor '<next day>T17:00', timezone Asia/Jerusalem, externalId=<id>,
+   idempotencyKey=noam-<id>. list_posts with externalId first to avoid duplicates.
+   NEVER account 6b1f03cb1f66a183c534111a (Blorp Toons). Ori (Dec 28): never ask approval for videos.
+8. Update data/log.json and data/state.json (noam_level = end_level from the json, next_3d), commit, push.
+   If the render fails or can't finish, say so to the coordinator; the buffer covers one day.
