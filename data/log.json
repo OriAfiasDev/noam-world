@@ -2,39 +2,60 @@
  {
   "id": "ep001",
   "format": "long",
-  "duration": 224,
+  "duration": 209.7,
   "start_level": 0,
   "end_level": 1,
   "status": "published",
-  "media": "https://media.zernio.com/temp/1798468969585_d3e692c039e235e4_noam-ep001.mp4",
+  "media": "https://media.zernio.com/media/1798471862827_d0c72c87cd4046b1_noam-ep001-v2.mp4",
   "thumb": "https://media.zernio.com/temp/1798469131260_1513ca62fb051f00_noam-ep001-thumb2.jpg",
-  "zernioPostId": "6b32781a953ae22727386a06",
-  "youtubeId": "gatrw1Or0MY",
-  "publishedAt": "2026-12-28T14:54Z"
+  "zernioPostId": "6b3280e6615cb715f69b6970",
+  "youtubeId": "SLcmw5zxiI0",
+  "publishedAt": "2026-12-28T15:32Z",
+  "replaced": {
+   "youtubeId": "gatrw1Or0MY",
+   "zernioPostId": "6b32781a953ae22727386a06",
+   "deletedAt": "2026-12-28T15:26Z",
+   "reason": "old robotic voice"
+  },
+  "voice": "edge, noam B"
  },
  {
   "id": "ep002",
   "format": "long",
-  "duration": 191,
+  "duration": 178.7,
   "start_level": 1,
   "end_level": 2,
   "status": "published",
-  "media": "https://media.zernio.com/temp/1798469130228_b97cb832a3855816_noam-ep002.mp4",
+  "media": "https://media.zernio.com/media/1798471863508_1c76dea5ba2e3dcb_noam-ep002-v2.mp4",
   "thumb": "https://media.zernio.com/temp/1798469130636_0ef9639f5dd065c3_noam-ep002-thumb.jpg",
-  "zernioPostId": "6b327837a820351218a904c5",
-  "youtubeId": "b5QjBFJeKnw",
-  "publishedAt": "2026-12-28T14:54Z"
+  "zernioPostId": "6b3280e8455e26928f0bb532",
+  "youtubeId": "A_lNbPa413s",
+  "publishedAt": "2026-12-28T15:32Z",
+  "replaced": {
+   "youtubeId": "b5QjBFJeKnw",
+   "zernioPostId": "6b327837a820351218a904c5",
+   "deletedAt": "2026-12-28T15:26Z",
+   "reason": "old robotic voice"
+  },
+  "voice": "edge, noam B"
  },
  {
   "id": "s001",
   "format": "short",
-  "duration": 58.5,
+  "duration": 55.1,
   "start_level": 2,
   "end_level": 2,
   "status": "published",
-  "media": "https://media.zernio.com/temp/1798468970106_2aeb90b3499b5f02_noam-s001.mp4",
-  "zernioPostId": "6b3278395e7c118eda88479f",
-  "youtubeId": "4Py6pmWoqzE",
-  "publishedAt": "2026-12-28T14:54Z"
+  "media": "https://media.zernio.com/media/1798471864094_be9bd8f494ad9e52_noam-s001-v2.mp4",
+  "zernioPostId": "6b3280eb7fdc5a05c7c966dd",
+  "youtubeId": "vIF3Spu4fko",
+  "publishedAt": "2026-12-28T15:32Z",
+  "replaced": {
+   "youtubeId": "4Py6pmWoqzE",
+   "zernioPostId": "6b3278395e7c118eda88479f",
+   "deletedAt": "2026-12-28T15:26Z",
+   "reason": "old robotic voice"
+  },
+  "voice": "edge, noam B"
  }
 ]
