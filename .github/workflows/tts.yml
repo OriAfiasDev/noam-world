@@ -2,7 +2,7 @@ name: voices
 # Makes the Edge neural Hebrew voice clips for every episode and commits them to cache/edge.
 on:
   push:
-    paths: ['episodes/**', 'engine/voices.py', 'engine/edge_gen.py', '.github/workflows/tts.yml']
+    paths: ['episodes/**', 'episodes3d/**', 'engine/voices.py', 'engine/edge_gen.py', '.github/workflows/tts.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install edge-tts
-      - run: python3 engine/edge_gen.py episodes/*.py
+      - run: python3 engine/edge_gen.py episodes/*.py episodes3d/*.py
       - run: python3 engine/edge_gen.py episodes/sample.py --variants
       - name: commit
         run: |
