@@ -6,7 +6,7 @@ import os, re, hashlib
 AVRI, HILA = 'he-IL-AvriNeural', 'he-IL-HilaNeural'
 
 VOICES = {
-    'noam':    dict(voice=HILA, rate='+6%',  pitch='-12Hz', k=1.06),
+    'noam':    dict(voice=AVRI, rate='+6%',  pitch='+40Hz', k=1.12),  # Ori picked sample B (Dec 28)
     'yoav':    dict(voice=AVRI, rate='+8%',  pitch='+35Hz', k=1.10),
     'maayan':  dict(voice=HILA, rate='-2%',  pitch='+28Hz', k=1.15),
     'roi':     dict(voice=AVRI, rate='-6%',  pitch='+8Hz',  k=1.02),
@@ -16,7 +16,7 @@ VOICES = {
 }
 # alternative casts, chosen with env NOAM_VOICE_<CHAR>=<variant> (used for voice samples)
 VARIANTS = {
-    'noam': {'b': dict(voice=AVRI, rate='+6%', pitch='+40Hz', k=1.12)},
+    'noam': {'a': dict(voice=HILA, rate='+6%', pitch='-12Hz', k=1.06)},
 }
 
 def voice_for(char):
