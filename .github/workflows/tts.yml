@@ -1,0 +1,31 @@
+name: voices
+# Makes the Edge neural Hebrew voice clips for every episode and commits them to cache/edge.
+on:
+  push:
+    paths: ['episodes/**', 'engine/voices.py', 'engine/edge_gen.py', '.github/workflows/tts.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: voices-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install edge-tts
+      - run: python3 engine/edge_gen.py episodes/*.py
+      - run: python3 engine/edge_gen.py episodes/sample.py --variants
+      - name: commit
+        run: |
+          git config user.name "noam-world-bot"
+          git config user.email "noam-world-bot@users.noreply.github.com"
+          git add cache/edge
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -m "voices: $(git diff --cached --name-only | wc -l) clips"
+          for i in 1 2 3; do git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0; sleep 5; done
+          exit 1
