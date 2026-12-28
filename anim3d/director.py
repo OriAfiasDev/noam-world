@@ -477,8 +477,8 @@ if ARGS.still:
         bpy.ops.render.render(write_still=True); print('wrote', r.filepath)
 if ARGS.render:
     if ARGS.chunk:
-        i, k = map(int, ARGS.chunk.split('/')); per = -(-NF // k)
-        sc.frame_start, sc.frame_end = 1 + i * per, min(NF, (i + 1) * per)
+        i, k = map(int, ARGS.chunk.split('/'))   # interleaved frames so slow scenes spread over all machines
+        sc.frame_start, sc.frame_end, sc.frame_step = 1 + i, NF, k
     elif ARGS.range:
         a_, b_ = map(int, ARGS.range.split('-')); sc.frame_start, sc.frame_end = a_, b_
     r.filepath = os.path.join(OUT, 'frames', 'f')
