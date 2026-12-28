@@ -5,7 +5,7 @@ EP = dict(
  description='בעולם של נועם, מי שצוחק חזק מדי ביום שמח מתחיל לרחף. מעיין סיפרה בדיחה, צחקה, ונתקעה באוויר. עכשיו נועם צריך למצוא את הדבר הכי משעמם בעולם כדי להוריד אותה.\nהעולם של נועם: סדרה מצוירת ומצחיקה לילדים בעברית, עכשיו בתלת מימד. פרק חדש כל יום.',
  tags=['העולם של נועם', 'סרטונים מצחיקים לילדים', 'סדרה מצוירת בעברית', 'אנימציה לילדים', 'אנימציה בתלת מימד', 'סרטים לילדים בעברית', 'מצחיק'],
  scenes=[
-  dict(place='room', cast={'noam': (0.0, -0.3), 'maayan': (-0.95, 0.55)}, beats=[
+  dict(place='room', cast={'noam': (0.35, -0.3), 'maayan': (-0.6, -0.35)}, beats=[
     dict(say=['noam', 'שלום, אני נועם. הגעתם לעולם שלי.'], to='cam', do='wave'),
     dict(say=['noam', 'היום העננים הלבנים ענקיים. זה אומר יום שמח.'], sky=True),
     dict(say=['noam', 'וביום שמח יש חוק אחד מסוכן: מי שצוחק חזק מדי, מרחף.'], to='cam'),
@@ -14,23 +14,23 @@ EP = dict(
     dict(say=['maayan', 'למה המזלג לא הולך לבית הספר? כי הוא כבר חד!'], to='noam'),
     dict(say=['maayan', 'חה חה חה חה!'], do=['laugh', ('float', 'maayan')], cam='two'),
     dict(say=['noam', 'והנה היא מרחפת. שוב.'], to='cam', cam='close'),
-    dict(say=['maayan', 'נועם, תוריד אותי!'], to='noam', cam='low'),
+    dict(say=['maayan', 'נועם, תוריד אותי!'], to='noam', cam='two'),
     dict(say=['noam', 'כדי לרדת, צריך לשמוע משהו מאוד משעמם. אני הולך להביא עזרה.'], to='maayan', do='point_up'),
     dict(walk='noam', to=(0.0, 2.3)),
   ]),
-  dict(place='street', cast={'noam': (0.0, 3.35), 'yoav': (1.2, 5.9), 'roi': (-2.8, 7.6)}, beats=[
-    dict(walk='noam', to=(0.05, 5.45)),
+  dict(place='street', cast={'noam': (0.0, 3.35), 'yoav': (1.15, 6.4), 'roi': (-3.4, 8.2)}, beats=[
+    dict(walk='noam', to=(0.0, 6.1)),
     dict(say=['noam', 'יואב! אני צריך את הדבר הכי משעמם שאתה יודע.'], to='yoav'),
     dict(say=['yoav', 'אני יכול לספור את כל המוטות ברחוב. אחת. שתיים. שלוש.'], to='noam', do='think'),
     dict(do='coin', who='yoav'),
     dict(say=['noam', 'יואב, כל מצמוץ שלך זה שקל. זה לא משעמם, זה מרגש!'], to='yoav', do='shrug'),
-    dict(walk='roi', to=(-0.95, 5.75), run=False),
+    dict(walk='roi', to=(-1.0, 6.35), run=False),
     dict(say=['roi', 'מה אתם צועקים פה?'], to='noam', cam='two'),
     dict(say=['noam', 'רועי! אתה בדיוק מה שאני צריך. אתה הכי משעמם בעולם!'], to='roi', do='jump'),
     dict(do='slap', who='roi', **{'with': 'noam'}, cam='two'),
     dict(say=['noam', 'הייתי צריך להגיד את זה אחרת. ואני עדיין מחכה לסליחה.'], to='cam', cam='close'),
   ]),
-  dict(place='room', cast={'maayan': (-0.55, 0.35, 1.55), 'roi': (0.75, 0.15), 'noam': (0.15, -0.75)}, beats=[
+  dict(place='room', cast={'maayan': (-0.7, 0.65, 1.0), 'roi': (-0.05, 0.95), 'noam': (1.15, 0.1)}, beats=[
     dict(say=['roi', 'טוב. אז הקפוצ׳ון שלי אדום. מאוד אדום. יש לו כיס אחד. הכיס גם אדום.'], to='maayan', cam='two'),
     dict(say=['maayan', 'אוי, זה כל כך משעמם...'], to='roi', do=[('land', 'maayan')], cam='wide'),
     dict(say=['maayan', 'תודה רועי! זה היה הדבר הכי משעמם ששמעתי!'], to='roi', do='jump'),

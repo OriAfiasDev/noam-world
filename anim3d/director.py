@@ -66,6 +66,8 @@ BEATS, VOICE, END = plan()
 NF = int(round(END * FPS)) + 1
 F = lambda s: int(round(s * FPS)) + 1
 if ARGS.info:
+    for b in BEATS:
+        print(int(b['t0'] * FPS) + 1, b['scene'], (b.get('say') or [b.get('walk') or b.get('do')])[0], b.get('cam', ''), (b.get('say') or ['', ''])[1][:30])
     print(f'{EID}: {END:.1f}s, {NF} frames, {len(BEATS)} beats'); sys.exit(0)
 
 # ---------------------------------------------------------------- pass 2: Blender
@@ -105,11 +107,16 @@ def set_angle(c, f, ang, turn=5):
     if abs(ang - cur) < 1e-3: return
     key(CAST[c]['root'], f, rotation_euler=(0, 0, cur)); key(CAST[c]['root'], f + turn, rotation_euler=(0, 0, ang)); ST[c]['ang'] = ang
 
+def hold(c, f):
+    o = CAST[c]['root']; bpy.context.scene.frame_set(f); key(o, f, location=o.location.copy())
+
 def place_char(c, f, pos):
+    hold(c, f - 1)
     ST[c]['pos'] = tuple(pos)
     key(CAST[c]['root'], f, location=(pos[0], pos[1], ST[c]['z']))
 
 def hide_char(c, f):
+    hold(c, f - 1)
     key(CAST[c]['root'], f, location=(0, 0, HIDE_Z)); ST[c]['scene'] = None
 
 BUSY = {c: [] for c in names}   # frame ranges where hips/torso are animated (no idle there)
@@ -206,8 +213,8 @@ def act(name, who, f0, others):
         for c in [who] + list(others):
             n = CAST[c]['neck']; key(n, f0, rotation_euler=(0, 0, 0)); key(n, f0 + 8, rotation_euler=(-0.5, 0, 0)); key(n, f0 + dur - 6, rotation_euler=(-0.5, 0, 0)); key(n, f0 + dur + 2, rotation_euler=(0, 0, 0))
     elif name == 'float':
-        x, y = ST[who]['pos']; z0 = ST[who]['z']; ST[who]['z'] = 1.6
-        key(P['root'], f0, location=(x, y, z0)); key(P['root'], f0 + 36, location=(x, y, 1.6))
+        x, y = ST[who]['pos']; z0 = ST[who]['z']; ST[who]['z'] = 1.0
+        key(P['root'], f0, location=(x, y, z0)); key(P['root'], f0 + 36, location=(x, y, 1.0))
     elif name == 'land':
         x, y = ST[who]['pos']; z0 = ST[who]['z']; ST[who]['z'] = 0.0
         key(P['root'], f0, location=(x, y, z0)); key(P['root'], f0 + 18, location=(x, y, 0.0))
@@ -273,8 +280,7 @@ def clamp(p, place):
         if r > 2.3: p.x *= 2.3 / r; p.y *= 2.3 / r
         p.z = min(p.z, 3.0)
     else:
-        r = math.hypot(p.x, p.y)
-        if r < 3.15: p.x *= 3.15 / max(r, 1e-3); p.y *= 3.15 / max(r, 1e-3)
+        if p.y < 3.25: p.y = 3.25          # stay in front of Noam's house
     return p
 
 def cam_pose(preset, place, chars, subject=None):
@@ -282,17 +288,21 @@ def cam_pose(preset, place, chars, subject=None):
     hs = [head(c) for c in chars] or [Vector((*L.PLACES[place]['center'], 1.2))]
     cen = sum(hs, Vector()) / len(hs)
     if preset == 'close':
-        h = head(subject or chars[0]); t = h - Vector((0, 0, 0.12))
-        p = t + n * 1.45 + s * 0.22 + Vector((0, 0, 0.06)); lens = 35
+        sub = subject or chars[0]; h = head(sub); t = h - Vector((0, 0, 0.28))
+        a = ST[sub]['ang']; fv = Vector((math.sin(a), -math.cos(a), 0))
+        dv = (n + fv * 1.3).normalized()
+        p = t + dv * 2.05 * CAST[sub]['size'] + Vector((0, 0, 0.12)); lens = 26 if L.PLACES[place]['inside'] else 32
     elif preset == 'two':
         spread = max([(a - b).length for a in hs for b in hs] + [0.8])
-        d = max(2.5, spread * 1.4 + 1.2); t = cen - Vector((0, 0, 0.2))
-        p = cen + n * d + s * 0.15 + Vector((0, 0, 0.1)); lens = 28
+        d = max(2.5, spread * 1.4 + 1.2); zs = [h.z for h in hs]; t = cen - Vector((0, 0, 0.2))
+        t.z = (max(zs) + min(zs)) / 2 - 0.25
+        p = cen + n * d + s * 0.15; p.z = t.z + 0.25
+        lens = 28 - min(8, (max(zs) - min(zs)) * 8) - (4 if L.PLACES[place]['inside'] else 0)
     elif preset == 'wide':
         spread = max([(a - b).length for a in hs for b in hs] + [1.0])
-        t = cen - Vector((0, 0, 0.45)); p = cen + n * (3.6 + spread * 0.8) + Vector((0, 0, 0.8)); lens = 24
+        t = cen - Vector((0, 0, 0.45)); p = cen + n * (3.6 + spread * 0.8) + (s * 0.7 if L.PLACES[place]['inside'] else Vector()) + Vector((0, 0, 0.8 if not L.PLACES[place]['inside'] else 0.15)); lens = 24 if not L.PLACES[place]['inside'] else 19
     elif preset == 'low':
-        t = cen - n * 1.0 + Vector((0, 0, 0.7)); p = cen + n * 2.1; p.z = 0.45; lens = 20
+        t = cen - n * 0.6 + Vector((0, 0, 0.35)); p = cen + n * 2.7; p.z = 0.5; lens = 22
     elif preset == 'sky':
         t = cen - n * 5 + Vector((0, 0, 8.5)); p = cen + n * 1.7; p.z = 0.55; lens = 20
     else:
@@ -316,8 +326,30 @@ for b in BEATS:
                 hide_char(c, f0 - 1)
         last_pose = None; exchange = 0
     present = [c for c in names if ST[c]['scene'] == si]
+    anchor = (b['say'][0] if 'say' in b else None) or b.get('who') or b.get('walk')
+    framing = [c for c in present if not anchor or math.dist(ST[c]['pos'], ST[anchor]['pos']) <= 3.0]
     speaker = b['say'][0] if 'say' in b else None
     to = b.get('to') or (None if not speaker else ('cam' if len(present) == 1 else min((c for c in present if c != speaker), key=lambda c: math.dist(ST[c]['pos'], ST[speaker]['pos']))))
+    # facing
+    nn = Vector((*L.PLACES[place]['normal'], 0)).normalized()
+    fr = framing or present
+    cen0 = sum((Vector((*ST[c]['pos'], 1.2)) for c in fr), Vector()) / max(1, len(fr)) if fr else Vector((*L.PLACES[place]['center'], 1.2))
+    camp = clamp(cen0 + nn * 3.0, place)
+    def cheat_face(c, target_xy):
+        x, y = ST[c]['pos']; a1 = face(target_xy[0] - x, target_xy[1] - y); a2 = face(camp.x - x, camp.y - y)
+        d = (a2 - a1 + math.pi) % (2 * math.pi) - math.pi
+        return a1 + d * 0.38
+    if 'walk' in b:
+        walk(b['walk'], f0, f0 + int((b['dur'] - 0.3) * FPS), b['from'], tuple(b['to']), b['run'])
+        for c in present:
+            if c != b['walk']: set_angle(c, f0 + 8, cheat_face(c, b['to']))
+    elif speaker:
+        if to == 'cam' or b.get('_skycut'):
+            x, y = ST[speaker]['pos']; set_angle(speaker, f0, face(camp.x - x, camp.y - y))
+        elif to in ST and ST[to]['pos']:
+            set_angle(speaker, f0, cheat_face(speaker, ST[to]['pos']))
+        for c in present:
+            if c != speaker: set_angle(c, f0 + 3, cheat_face(c, ST[speaker]['pos']))
     # camera preset
     preset = b.get('cam')
     if 'walk' in b and not preset: preset = 'follow'
@@ -325,9 +357,9 @@ for b in BEATS:
     if not preset:
         if speaker and to == 'cam': preset = 'close'
         elif speaker:
-            preset = 'wide' if (len(present) > 2 and exchange == 0) else ('two' if exchange % 3 == 0 else 'close')
+            preset = 'wide' if (len(framing) > 2 and exchange == 0) else ('two' if exchange % 3 == 0 else 'close')
             exchange += 1
-        else: preset = 'two' if len(present) > 1 else 'close'
+        else: preset = 'two' if len(framing) > 1 else 'close'
     subject = speaker or b.get('who') or (present[0] if present else None)
     # sky cutaway from inside: place camera outside looking up
     cut = si != prev_scene
@@ -345,7 +377,7 @@ for b in BEATS:
             add_cam(f, (p, w + Vector((0, 0, 0.1)), 26), cut and k == 0)
         last_pose = None
     else:
-        pose = cam_pose(preset, place, present, subject)
+        pose = cam_pose(preset, place, framing, subject)
         if last_pose is None or cut:
             add_cam(f0, pose, cut)
         elif preset != last_preset or subject != b.get('_subj'):
@@ -355,23 +387,6 @@ for b in BEATS:
         dr = (pose[0] + (pose[1] - pose[0]) * 0.04, pose[1], pose[2])   # slow push in
         add_cam(f1 - 1, dr); last_pose = dr
     last_preset = preset; b['_subj'] = subject
-    # facing
-    camp = CAMKEYS[-1][1] if CAMKEYS else Vector((0, -5, 1))
-    def cheat_face(c, target_xy):
-        x, y = ST[c]['pos']; a1 = face(target_xy[0] - x, target_xy[1] - y); a2 = face(camp.x - x, camp.y - y)
-        d = (a2 - a1 + math.pi) % (2 * math.pi) - math.pi
-        return a1 + d * 0.38
-    if 'walk' in b:
-        walk(b['walk'], f0, f0 + int((b['dur'] - 0.3) * FPS), b['from'], tuple(b['to']), b['run'])
-        for c in present:
-            if c != b['walk']: set_angle(c, f0 + 8, cheat_face(c, b['to']))
-    elif speaker:
-        if to == 'cam' or b.get('_skycut'):
-            x, y = ST[speaker]['pos']; set_angle(speaker, f0, face(camp.x - x, camp.y - y))
-        elif to in ST and ST[to]['pos']:
-            set_angle(speaker, f0, cheat_face(speaker, ST[to]['pos']))
-        for c in present:
-            if c != speaker: set_angle(c, f0 + 3, cheat_face(c, ST[speaker]['pos']))
     if speaker:
         n = lipsync(speaker, f0 + 1, b['audio'])
         if not norm_acts(b): talk_gesture(speaker, f0 + 1, n)
