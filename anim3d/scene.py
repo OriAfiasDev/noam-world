@@ -77,9 +77,10 @@ def link(o, parent=None):
     return o
 
 def rbox(name, size, loc, m, parent=None, r=0.3, seg=5):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
-    o = bpy.context.object; o.name = name; o.scale = size
-    bpy.ops.object.transform_apply(scale=True)
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0))
+    o = bpy.context.object; o.name = name
+    for v in o.data.vertices: v.co = Vector((v.co.x * size[0], v.co.y * size[1], v.co.z * size[2]))
+    o.location = loc
     add_bevel(o, min(size) * r, seg)
     o.data.materials.append(m); link(o, parent); return o
 
@@ -126,8 +127,8 @@ def character(name, skin, shirt, pants, hair, shoes, iris, tall=1.0, hairstyle='
     parts = dict(root=root, hips=hips)
     for side, sx in (('L', 1), ('R', -1)):
         lp = empty(f'{name}_leg{side}', (0.12 * sx, 0, 0), hips)
-        rbox(f'{name}_thigh{side}', (0.17, 0.19, hip_h - 0.06), (0.12 * sx, 0, hip_h / 2 + 0.03 - hip_h), PA, lp, r=0.35)
-        rbox(f'{name}_shoe{side}', (0.21, 0.3, 0.11), (0.12 * sx, -0.04, 0.055 - hip_h), SO, lp, r=0.45)
+        rbox(f'{name}_thigh{side}', (0.17, 0.19, hip_h - 0.06), (0, 0, hip_h / 2 + 0.03 - hip_h), PA, lp, r=0.35)
+        rbox(f'{name}_shoe{side}', (0.21, 0.3, 0.11), (0, -0.04, 0.055 - hip_h), SO, lp, r=0.45)
         parts[f'leg{side}'] = lp
     torso_h = 0.5 * tall
     torso = empty(f'{name}_torso', (0, 0, 0), hips)
@@ -138,9 +139,9 @@ def character(name, skin, shirt, pants, hair, shoes, iris, tall=1.0, hairstyle='
     parts['torso'] = torso
     for side, sx in (('L', 1), ('R', -1)):
         ap = empty(f'{name}_arm{side}', (0.34 * sx, 0, torso_h - 0.08), torso)
-        rbox(f'{name}_sleeve{side}', (0.15, 0.15, 0.2), (0.34 * sx, 0, torso_h - 0.17), SH, ap, r=0.4)
-        rbox(f'{name}_forearm{side}', (0.12, 0.12, 0.24), (0.34 * sx, 0, torso_h - 0.36), S, ap, r=0.45)
-        sphere(f'{name}_hand{side}', 0.085, (0.34 * sx, 0, torso_h - 0.5), S, ap)
+        rbox(f'{name}_sleeve{side}', (0.16, 0.16, 0.2), (0, 0, -0.07), SH, ap, r=0.4)
+        rbox(f'{name}_forearm{side}', (0.12, 0.12, 0.24), (0, 0, -0.26), S, ap, r=0.45)
+        sphere(f'{name}_hand{side}', 0.085, (0, 0, -0.41), S, ap)
         parts[f'arm{side}'] = ap
     neck = empty(f'{name}_neck', (0, 0, torso_h - 0.02), torso)
     hz = 0.33
@@ -159,15 +160,25 @@ def character(name, skin, shirt, pants, hair, shoes, iris, tall=1.0, hairstyle='
         sphere(f'{name}_cheek{sx}', 1, (0.22 * sx, -0.27, hz - 0.09), CHEEK, head, scale=(0.06, 0.02, 0.04))
         eyes.append(e)
     parts['eyes'] = eyes
-    mouth = empty(f'{name}_mouth', (0, -0.29, hz - 0.15), head)
-    rbox(f'{name}_lips', (0.15, 0.03, 0.05), (0, 0, 0), MOUTH, mouth, r=0.45)
+    mouth = empty(f'{name}_mouth', (0, -0.285, hz - 0.12), head)
+    smile = sphere(f'{name}_smile', 1, (0, -0.292, hz - 0.13), MOUTH, head, scale=(0.075, 0.02, 0.012))
+    bpy.context.view_layer.objects.active = smile; smile.select_set(True)
+    bpy.ops.object.transform_apply(scale=True); smile.select_set(False)
+    for v in smile.data.vertices: v.co.z += 6.0 * (v.co.x) ** 2      # a gentle smile curve
+    sphere(f'{name}_lips', 1, (0, 0, -0.035), MOUTH, mouth, scale=(0.06, 0.022, 0.045))
+    sphere(f'{name}_tongue', 1, (0, -0.012, -0.06), mat(f'{name}_tg', (240, 110, 120), 0.4), mouth, scale=(0.04, 0.02, 0.018))
+    mouth.scale = (0.6, 1, 0.02)
     parts['mouth'] = mouth
     if hairstyle == 'tuft':
-        rbox(f'{name}_hairtop', (0.68, 0.62, 0.16), (0, 0.01, hz + 0.3), HA, head, r=0.35)
-        rbox(f'{name}_fringe', (0.6, 0.1, 0.12), (0, -0.27, hz + 0.25), HA, head, r=0.4)
+        rbox(f'{name}_hairtop', (0.67, 0.61, 0.13), (0, 0.01, hz + 0.29), HA, head, r=0.4)
+        for i, (x, z, rot) in enumerate([(-0.2, 0.36, 0.25), (0.0, 0.38, -0.1), (0.2, 0.35, -0.3)]):
+            o = rbox(f'{name}_chunk{i}', (0.24, 0.5, 0.12), (x, -0.03, hz + z), HA, head, r=0.45); o.rotation_euler = (0.15, rot, 0)
+        rbox(f'{name}_fringe', (0.62, 0.1, 0.1), (0, -0.28, hz + 0.25), HA, head, r=0.45)
+        for sx in (1, -1):
+            rbox(f'{name}_side{sx}', (0.06, 0.3, 0.22), (0.32 * sx, 0.05, hz + 0.17), HA, head, r=0.45)
         rbox(f'{name}_back', (0.66, 0.12, 0.36), (0, 0.27, hz + 0.12), HA, head, r=0.35)
         a1 = rbox(f'{name}_ant1', (0.06, 0.06, 0.18), (0.05, 0, hz + 0.45), HA, head, r=0.45)
-        a2 = rbox(f'{name}_ant2', (0.06, 0.06, 0.12), (0.1, 0, hz + 0.55), HA, head, r=0.45); a2.rotation_euler = (0, 0.9, 0)
+        a2 = rbox(f'{name}_ant2', (0.13, 0.06, 0.06), (0.1, 0, hz + 0.53), HA, head, r=0.45)
     else:
         for i in range(26):
             x = random.uniform(-0.3, 0.3); y = random.uniform(-0.25, 0.28)
@@ -215,7 +226,7 @@ house.modifiers['bevel'].angle_limit = math.radians(40); house.modifiers['bevel'
 # the cutter's inner surface gets interior material via transfer: give cutter that material
 inner.data.materials.append(MUG_IN)
 # handle of the mug on the outside
-bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.2, location=(-R - 0.55, 0.4, 1.7), rotation=(math.pi / 2, 0, 0))
+bpy.ops.mesh.primitive_torus_add(major_radius=0.85, minor_radius=0.2, location=(-R - WALL - 0.75, 0.4, 1.7), rotation=(math.pi / 2, 0, 0))
 h = bpy.context.object; h.name = 'handle'; smooth(h); h.data.materials.append(MUG_OUT)
 h.modifiers.new('sub', 'SUBSURF').levels = 1
 # rim at the bottom (mug is upside down)
@@ -283,6 +294,12 @@ def neighbour(x, y, r, hgt, col, rot):
 for (x, y) in [(-6, 6), (5, 9), (-2, 14), (9, 3), (-10, 12), (3, 20), (12, 14), (-8, -2), (14, 24), (-14, 22), (7, -6)]:
     r = random.uniform(1.8, 2.6); hgt = random.uniform(2.8, 3.8)
     neighbour(x, y, r, hgt, random.choice(GLAZES), random.uniform(0, 6.28))
+# the dishwasher's steel walls far away
+STEEL = mat('steel', (200, 205, 212), 0.32, metal=1)
+for (loc, size) in [((0, 70, 12), (200, 1, 26)), ((0, -60, 12), (200, 1, 26)), ((55, 0, 12), (1, 200, 26)), ((-55, 0, 12), (1, 200, 26))]:
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc); o = bpy.context.object; o.scale = size; o.data.materials.append(STEEL)
+for i in range(-20, 21):   # vertical ribs on the far wall
+    rbox(f'rib{i}', (0.6, 0.6, 26), (i * 5, 69.3, 12), STEEL, r=0.4, seg=3)
 # a spoon lamp post next to the path
 SPOON = mat('spoon', (220, 225, 232), 0.12, metal=1)
 cyl('spoonpost', 0.05, 3.2, (2.2, 4.0, 1.6), SPOON, verts=24)
@@ -295,30 +312,30 @@ nt = sky.node_tree; nt.nodes.clear()
 outn = nt.nodes.new('ShaderNodeOutputMaterial'); em = nt.nodes.new('ShaderNodeEmission')
 grad = nt.nodes.new('ShaderNodeTexGradient'); ramp = nt.nodes.new('ShaderNodeValToRGB'); tc = nt.nodes.new('ShaderNodeTexCoord')
 mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (0.004, 0.004, 1); mp.inputs['Location'].default_value = (0.5, 0.5, 0)
-ramp.color_ramp.elements[0].color = (0.25, 0.5, 0.95, 1); ramp.color_ramp.elements[1].color = (0.62, 0.8, 1.0, 1)
+ramp.color_ramp.elements[0].color = (0.1, 0.32, 0.95, 1); ramp.color_ramp.elements[1].color = (0.38, 0.62, 1.0, 1)
 nt.links.new(tc.outputs['Object'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], grad.inputs['Vector'])
 nt.links.new(grad.outputs['Fac'], ramp.inputs['Fac']); nt.links.new(ramp.outputs['Color'], em.inputs['Color'])
 em.inputs['Strength'].default_value = 1.2; nt.links.new(em.outputs['Emission'], outn.inputs['Surface'])
 bpy.ops.mesh.primitive_plane_add(size=300, location=(0, 0, 22)); ceil = bpy.context.object; ceil.data.materials.append(sky)
 CLOUD_W = mat('cloudw', (255, 255, 255), 0.9, emit=(255, 255, 255), emit_strength=0.6, sss=0.3)
-CLOUD_B = mat('cloudb', (60, 62, 72), 0.9)
+CLOUD_B = mat('cloudb', (78, 80, 94), 0.9)
 def cloud(cx, cy, cz, size, m, n=9):
     for i in range(n):
         a = i / n * 2 * math.pi
         rr = size * random.uniform(0.35, 0.6)
         sphere(f'cl{cx}{cy}{i}', rr, (cx + math.cos(a) * size * 0.7 * random.uniform(0.6, 1.1), cy + math.sin(a) * size * 0.3, cz + random.uniform(-0.2, 0.3) * size), m, seg=24)
     sphere(f'clc{cx}{cy}', size * 0.75, (cx, cy, cz + size * 0.25), m, seg=24)
-for (x, y, z, s) in [(2, 26, 17, 4.5), (-8, 30, 18, 3.8), (12, 24, 16, 3.2), (-3, 40, 19, 5), (20, 36, 18, 4)]:
+for (x, y, z, s) in [(1, 20, 13, 4.5), (-8, 26, 15, 3.8), (11, 19, 12.5, 3.4), (-2, 36, 17, 5), (18, 30, 15, 4)]:
     cloud(x, y, z, s, CLOUD_W)
-for (x, y, z, s) in [(-26, 22, 18, 1.6), (-30, 30, 19, 1.2), (-22, 34, 18.5, 1.0)]:
-    cloud(x, y, z, s, CLOUD_B, n=6)
+for (x, y, z, s) in [(-24, 24, 17, 3.0), (-30, 32, 18, 2.4), (-18, 36, 18.5, 2.0)]:
+    cloud(x, y, z, s, CLOUD_B, n=8)
 
 # ---------------------------------------------------------------- lights & world
 world = bpy.data.worlds.new('w'); sc.world = world; world.use_nodes = True
-world.node_tree.nodes['Background'].inputs['Color'].default_value = (0.45, 0.62, 0.95, 1)
-world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.7
-sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.2; sun.angle = math.radians(8); sun.color = (1, 0.96, 0.9)
-so = bpy.data.objects.new('sun', sun); sc.collection.objects.link(so); so.rotation_euler = (math.radians(40), math.radians(-15), math.radians(200))
+world.node_tree.nodes['Background'].inputs['Color'].default_value = (0.32, 0.52, 1.0, 1)
+world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.9
+sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 4.5; sun.angle = math.radians(8); sun.color = (1, 0.96, 0.9)
+so = bpy.data.objects.new('sun', sun); sc.collection.objects.link(so); so.rotation_euler = (math.radians(50), 0, math.radians(25))
 def light(name, kind, loc, energy, color, size=1.0, rot=(0, 0, 0)):
     l = bpy.data.lights.new(name, kind); l.energy = energy; l.color = color
     if kind == 'AREA': l.size = size
@@ -349,8 +366,8 @@ def walk(p, f0, f1, path, speed=2.6, run=True):
         amp = (0.75 if run else 0.45) * min(1, (f - f0) / 4, (f1 - f) / 4 + 0.2)
         key(p['legL'], f, rotation_euler=(math.sin(ph) * amp, 0, 0))
         key(p['legR'], f, rotation_euler=(-math.sin(ph) * amp, 0, 0))
-        key(p['armL'], f, rotation_euler=(-math.sin(ph) * amp * 0.9, 0, -0.08))
-        key(p['armR'], f, rotation_euler=(math.sin(ph) * amp * 0.9, 0, 0.08))
+        key(p['armL'], f, rotation_euler=(-math.sin(ph) * amp * 0.9, -0.1, 0))
+        key(p['armR'], f, rotation_euler=(math.sin(ph) * amp * 0.9, 0.1, 0))
         key(p['hips'], f, location=(0, 0, p['hips'].location.z if f == f0 else p['_hz'] + abs(math.sin(ph)) * 0.05 * (amp > 0.1)))
         key(p['torso'], f, rotation_euler=(-0.15 * (amp > 0.1), 0, math.sin(ph) * 0.06))
 
@@ -362,12 +379,12 @@ def idle(p, f0, f1, seed=0):
 
 def lipsync(p, f0, a):
     e = envelope(a)
-    key(p['mouth'], f0 - 1, scale=(1, 1, 1))
+    key(p['mouth'], f0 - 1, scale=(0.6, 1, 0.02))
     for i, v in enumerate(e):
-        key(p['mouth'], f0 + i, scale=(1 - v * 0.15, 1, 1 + v * 2.6))
+        key(p['mouth'], f0 + i, scale=(0.6 + 0.4 * v, 1, 0.02 + 0.98 * v))
         if i % 3 == 0:
             key(p['head'], f0 + i, rotation_euler=(math.sin(i * 0.4) * 0.05 * v, 0, math.sin(i * 0.23) * 0.05))
-    key(p['mouth'], f0 + len(e) + 1, scale=(1, 1, 1))
+    key(p['mouth'], f0 + len(e) + 1, scale=(0.6, 1, 0.02))
 
 def blink(p, f):
     for e in p['eyes']:
@@ -377,8 +394,8 @@ def wave(p, side, f0, f1):
     arm = p['arm' + side]; s = 1 if side == 'L' else -1
     key(arm, f0, rotation_euler=(0, 0, 0))
     for f in range(f0 + 4, f1 - 3, 3):
-        key(arm, f, rotation_euler=(-0.2, 0, s * (2.5 + 0.35 * math.sin((f - f0) * 0.9))))
-    key(arm, f1, rotation_euler=(0, 0, s * 0.05))
+        key(arm, f, rotation_euler=(-0.25, -s * (2.4 + 0.3 * math.sin((f - f0) * 0.9)), 0))
+    key(arm, f1, rotation_euler=(0, -s * 0.05, 0))
 
 for p in (noam, yoav):
     p['_hz'] = p['hips'].location.z
@@ -387,21 +404,21 @@ for p in (noam, yoav):
     p['root'].rotation_mode = 'XYZ'
 
 f1, frun, farr = F(T1), F(RUN0), F(ARRIVE)
-NOAM_IN = (0.0, -0.35); NOAM_OUT = (-0.15, 4.55); YOAV = (0.95, 5.25)
+NOAM_IN = (0.0, -0.35); NOAM_OUT = (-0.3, 5.25); YOAV = (1.0, 5.45)
 key(noam['root'], 1, location=(*NOAM_IN, 0), rotation_euler=(0, 0, 0))
 idle(noam, 1, frun)
 lipsync(noam, f1, clips[0])
 wave(noam, 'R', f1 + 2, f1 + 30)
 # he points over his shoulder to the door while saying Yoav is outside
 key(noam['armL'], f1 + 40, rotation_euler=(0, 0, 0))
-key(noam['armL'], f1 + 48, rotation_euler=(0.2, 0, 1.3))
-key(noam['armL'], frun - 4, rotation_euler=(0.2, 0, 1.3))
+key(noam['armL'], f1 + 48, rotation_euler=(1.1, -0.35, 0))
+key(noam['armL'], frun - 4, rotation_euler=(1.1, -0.35, 0))
 key(noam['head'], f1 + 40, rotation_euler=(0, 0, 0)); key(noam['head'], f1 + 48, rotation_euler=(0, 0, 0.5)); key(noam['head'], f1 + 60, rotation_euler=(0, 0, 0))
 # turn on the spot, then run out of the door
 key(noam['root'], frun, location=(*NOAM_IN, 0), rotation_euler=(0, 0, 0))
 key(noam['root'], frun + 6, rotation_euler=(0, 0, math.pi))
-walk(noam, frun + 6, farr, [NOAM_IN, (0.0, 1.2), (0.0, 2.6), (-0.1, 3.6), NOAM_OUT], speed=2.4)
-ang = face(YOAV[0] - NOAM_OUT[0], YOAV[1] - NOAM_OUT[1])
+walk(noam, frun + 6, farr, [NOAM_IN, (0.0, 1.2), (0.0, 2.6), (-0.1, 3.8), NOAM_OUT], speed=2.4)
+ang = face(0.75, -0.65)   # towards Yoav, cheated open to the camera
 key(noam['root'], farr + 5, rotation_euler=(0, 0, ang))
 for part in ('legL', 'legR', 'armL', 'armR'):
     key(noam[part], farr + 4, rotation_euler=(0, 0, 0))
@@ -410,15 +427,15 @@ key(noam['torso'], farr + 4, rotation_euler=(0, 0, 0)); key(noam['hips'], farr +
 key(yoav['root'], 1, location=(*YOAV, 0), rotation_euler=(0, 0, face(-1, -0.6) + 0.6))
 idle(yoav, 1, NF, seed=3)
 key(yoav['root'], farr - 12, rotation_euler=(0, 0, face(-1, -0.6) + 0.6))
-key(yoav['root'], farr, rotation_euler=(0, 0, face(NOAM_OUT[0] - YOAV[0], NOAM_OUT[1] - YOAV[1])))
+key(yoav['root'], farr, rotation_euler=(0, 0, face(-0.75, -0.65)))
 f2 = F(T2)
 lipsync(yoav, f2, clips[1])
-key(yoav['armR'], f2, rotation_euler=(0, 0, 0)); key(yoav['armR'], f2 + 6, rotation_euler=(0.2, 0, -0.6))
+key(yoav['armR'], f2, rotation_euler=(0, 0, 0)); key(yoav['armR'], f2 + 6, rotation_euler=(-0.6, 0.35, 0))
 flook = F(LOOKUP)
 # Yoav points up at the sky
-key(yoav['armR'], flook - 6, rotation_euler=(0.2, 0, -0.6)); key(yoav['armR'], flook + 2, rotation_euler=(0, 0, -2.9))
+key(yoav['armR'], flook - 6, rotation_euler=(-0.6, 0.35, 0)); key(yoav['armR'], flook + 2, rotation_euler=(-0.25, 2.85, 0))
 for p in (noam, yoav):
-    key(p['neck'], flook - 4, rotation_euler=(0, 0, 0)); key(p['neck'], flook + 8, rotation_euler=(0.55, 0, 0))
+    key(p['neck'], flook - 4, rotation_euler=(0, 0, 0)); key(p['neck'], flook + 8, rotation_euler=(-0.5, 0, 0))
 # Yoav blinks -> a coin falls from the sky (the world's rule)
 fb = F(BLINK); blink(yoav, fb); blink(yoav, fb + 30)
 COIN = mat('coin', (255, 200, 60), 0.25, metal=1)
@@ -432,9 +449,9 @@ key(coin, fb + 27, location=(cx + 0.06, cy, 0.08), rotation_euler=(12.4, 0, 4.6)
 # high five, then Noam: "יום שמח"
 f5, f3 = F(FIVE), F(T3)
 for p in (noam, yoav):
-    key(p['neck'], f5 - 8, rotation_euler=(0.55, 0, 0)); key(p['neck'], f5, rotation_euler=(0, 0, 0))
-key(noam['armL'], f5 - 8, rotation_euler=(0, 0, 0)); key(noam['armL'], f5, rotation_euler=(-0.6, 0, 2.4)); key(noam['armL'], f5 + 10, rotation_euler=(-0.4, 0, 2.2)); key(noam['armL'], f5 + 18, rotation_euler=(0, 0, 0.1))
-key(yoav['armR'], f5 - 8, rotation_euler=(0, 0, -2.9)); key(yoav['armR'], f5, rotation_euler=(-0.6, 0, -2.4)); key(yoav['armR'], f5 + 10, rotation_euler=(-0.4, 0, -2.2)); key(yoav['armR'], f5 + 18, rotation_euler=(0, 0, -0.1))
+    key(p['neck'], f5 - 8, rotation_euler=(-0.5, 0, 0)); key(p['neck'], f5, rotation_euler=(0, 0, 0))
+key(noam['armL'], f5 - 8, rotation_euler=(0, 0, 0)); key(noam['armL'], f5, rotation_euler=(-0.35, -2.5, 0)); key(noam['armL'], f5 + 10, rotation_euler=(-0.3, -2.3, 0)); key(noam['armL'], f5 + 18, rotation_euler=(0, -0.1, 0))
+key(yoav['armR'], f5 - 8, rotation_euler=(-0.25, 2.85, 0)); key(yoav['armR'], f5, rotation_euler=(-0.35, 2.5, 0)); key(yoav['armR'], f5 + 10, rotation_euler=(-0.3, 2.3, 0)); key(yoav['armR'], f5 + 18, rotation_euler=(0, 0.1, 0))
 for p in (noam, yoav):
     key(p['hips'], f5 + 2, location=(0, 0, p['_hz'])); key(p['hips'], f5 + 7, location=(0, 0, p['_hz'] + 0.12)); key(p['hips'], f5 + 12, location=(0, 0, p['_hz']))
 lipsync(noam, f3, clips[2])
@@ -449,12 +466,12 @@ CAM = [  # (time s, camera, target, lens)
     (0.0, (0.55, -2.25, 1.05), (0.0, -0.35, 1.2), 30),
     (RUN0 - 0.1, (0.35, -1.75, 1.15), (0.0, -0.35, 1.25), 32),
     (RUN0 + 0.5, (0.25, -1.5, 1.25), (0.0, 0.9, 1.05), 28),
-    (RUN0 + 1.3, (0.05, 0.9, 1.25), (0.0, 3.6, 1.0), 26),
-    (ARRIVE - 0.2, (-0.25, 2.85, 1.2), (0.25, 4.8, 1.05), 26),
-    (ARRIVE + 0.6, (-1.55, 3.55, 1.15), (0.35, 4.85, 1.15), 30),
-    (LOOKUP, (-1.6, 3.6, 1.0), (0.35, 4.9, 1.5), 28),
-    (LOOKUP + 1.2, (-1.4, 3.45, 0.4), (0.4, 5.0, 2.9), 22),
-    (END, (-1.25, 3.35, 0.35), (0.45, 5.0, 3.0), 21),
+    (RUN0 + 1.3, (0.15, -0.3, 1.7), (0.0, 3.6, 0.9), 26),
+    (ARRIVE - 0.25, (0.2, 2.35, 1.55), (0.3, 5.3, 1.0), 24),
+    (ARRIVE + 0.7, (0.4, 2.95, 1.25), (0.35, 5.35, 1.05), 24),
+    (LOOKUP, (0.4, 3.0, 1.1), (0.35, 5.4, 1.3), 24),
+    (LOOKUP + 1.2, (0.4, 3.35, 0.6), (0.35, 5.6, 2.1), 19),
+    (END, (0.4, 3.4, 0.55), (0.35, 5.6, 2.2), 18),
 ]
 for t, cp, tp, lens in CAM:
     f = F(t); key(cam, f, location=cp); key(tgt, f, location=tp); cam_d.lens = lens; cam_d.keyframe_insert('lens', frame=f)
@@ -465,12 +482,12 @@ for o in (cam, tgt):
 # ---------------------------------------------------------------- render settings
 r = sc.render
 r.engine = 'CYCLES'; sc.cycles.device = 'CPU'
-sc.cycles.samples = 64; sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'
-sc.cycles.max_bounces = 6; sc.cycles.diffuse_bounces = 3; sc.cycles.glossy_bounces = 3; sc.cycles.transmission_bounces = 4
-sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.03
+sc.cycles.samples = 48; sc.cycles.use_denoising = True; r_ = sc.render; r_.use_persistent_data = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'
+sc.cycles.max_bounces = 5; sc.cycles.diffuse_bounces = 2; sc.cycles.glossy_bounces = 2; sc.cycles.caustics_reflective = False; sc.cycles.caustics_refractive = False; sc.cycles.transmission_bounces = 4
+sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.02
 r.resolution_x, r.resolution_y = 1920, 1080
 r.use_motion_blur = True; r.motion_blur_shutter = 0.4
-sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
+sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'
 r.image_settings.file_format = 'PNG'
 
 def mux(frames_pattern, outp):
@@ -494,8 +511,8 @@ def mux(frames_pattern, outp):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--still', type=str); ap.add_argument('--render', action='store_true')
-    ap.add_argument('--res', type=int, default=100); ap.add_argument('--samples', type=int, default=64)
-    ap.add_argument('--range', type=str, help='f0-f1'); ap.add_argument('--mux', action='store_true')
+    ap.add_argument('--res', type=int, default=100); ap.add_argument('--samples', type=int, default=48)
+    ap.add_argument('--range', type=str, help='f0-f1'); ap.add_argument('--chunk', type=str, help='i/n'); ap.add_argument('--mux', action='store_true')
     a = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
     r.resolution_percentage = a.res; sc.cycles.samples = a.samples
     if a.still:
@@ -503,8 +520,11 @@ if __name__ == '__main__':
             sc.frame_set(int(s)); r.filepath = os.path.join(OUT, f'still_{int(s):04d}.png')
             bpy.ops.render.render(write_still=True); print('wrote', r.filepath)
     if a.render:
-        if a.range:
+        if a.chunk:
+            i, n = map(int, a.chunk.split('/')); per = -(-NF // n)
+            sc.frame_start, sc.frame_end = 1 + i * per, min(NF, (i + 1) * per)
+        elif a.range:
             f0, f1_ = map(int, a.range.split('-')); sc.frame_start, sc.frame_end = f0, f1_
         r.filepath = os.path.join(OUT, 'frames', 'f'); bpy.ops.render.render(animation=True)
-    if a.mux or (a.render and not a.range):
-        mux(os.path.join(OUT, 'frames', 'f%04d.png'), os.path.join(OUT, 'x3d_test.mp4')); print('video', os.path.join(OUT, 'x3d_test.mp4'))
+    if a.mux or (a.render and not a.range and not a.chunk):
+        os.makedirs(os.path.join(HERE, 'video'), exist_ok=True); vp = os.path.join(HERE, 'video', 'x3d_test.mp4'); mux(os.path.join(OUT, 'frames', 'f%04d.png'), vp); print('video', vp)
