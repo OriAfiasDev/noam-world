@@ -1,3 +1,4 @@
 episode=episodes3d/e3d001.py
 samples=14
 res=100
+run=2
