@@ -370,6 +370,8 @@ for b in BEATS:
     elif preset == 'follow':
         c = b['walk']; p0, p1 = b['from'], tuple(b['to']); f1w = f0 + int((b['dur'] - 0.3) * FPS)
         n = Vector((*L.PLACES[place]['normal'], 0)).normalized()
+        if not L.PLACES[place]['inside']:     # outside: track from the side so the house never squeezes the camera
+            n = (Vector((-n.y, n.x, 0)) * 1.1 + n * 0.35).normalized()
         for k, f in enumerate(range(f0, f1w + 1, 6)):
             u = (f - f0) / max(1, f1w - f0); u = u * u * (3 - 2 * u) * 0.3 + u * 0.7
             w = Vector((p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u, 1.0))
