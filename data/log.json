@@ -70,5 +70,18 @@
   "media": "https://media.zernio.com/media/1798516384962_d94f89dcfa6a60dc_noam-e3d001.mp4",
   "title": "מה עושים כשאחותך מרחפת מצחוק? | העולם של נועם",
   "situation": "Maayan laughs too hard and floats; Noam hunts for the most boring thing"
+ },
+ {
+  "id": "e3d002",
+  "format": "3d",
+  "duration": 100.0,
+  "start_level": 3,
+  "end_level": 3,
+  "status": "scheduled",
+  "scheduledFor": "2026-12-30T17:00 Asia/Jerusalem",
+  "zernioPostId": "6b338c8361c420e0ed6b4149",
+  "media": "https://media.zernio.com/media/1798540358604_951786c66fd603ad_noam-e3d002.mp4",
+  "title": "איך לומדים למצמץ? נועם צריך חמישים שקל | העולם של נועם",
+  "situation": "Noam wants 50 shekels for a bouncy ball, tries to learn to blink; dad wrong rule; Maayan: Yoav shares coins"
  }
 ]
