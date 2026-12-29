@@ -1,4 +1,3 @@
-episode=episodes3d/e3d001.py
+episode=episodes3d/e3d002.py
 samples=14
 res=100
-run=2
