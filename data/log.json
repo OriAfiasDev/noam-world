@@ -57,5 +57,18 @@
    "reason": "old robotic voice"
   },
   "voice": "edge, noam B"
+ },
+ {
+  "id": "e3d001",
+  "format": "3d",
+  "duration": 99.5,
+  "start_level": 2,
+  "end_level": 3,
+  "status": "scheduled",
+  "scheduledFor": "2026-12-29T17:00 Asia/Jerusalem",
+  "zernioPostId": "6b332ebe11b21b3e327313b7",
+  "media": "https://media.zernio.com/media/1798516384962_d94f89dcfa6a60dc_noam-e3d001.mp4",
+  "title": "מה עושים כשאחותך מרחפת מצחוק? | העולם של נועם",
+  "situation": "Maayan laughs too hard and floats; Noam hunts for the most boring thing"
  }
 ]
