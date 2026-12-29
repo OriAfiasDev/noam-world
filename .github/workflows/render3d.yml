@@ -8,7 +8,7 @@ permissions:
   contents: write
 concurrency:
   group: render3d-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 env:
   CHUNKS: 20
 jobs:

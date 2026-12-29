@@ -14,7 +14,7 @@ clone at /home/user/noam-world.
   anim3d/lib3d.py = characters (noam, yoav, maayan, roi, dad, mom), the world (Noam's mug house 'room',
   the top-rack 'street', sky with clouds by mood happy/sad/gray). anim3d/director.py = episode -> animation + camera.
 - Render: workflow `render3d` (20 machines in parallel) starts when anim3d/render-request.txt changes
-  (`episode=episodes3d/e3dNNN.py`, `samples=14`, `res=100`). ~100 s of video takes about 70–90 minutes.
+  (`episode=episodes3d/e3dNNN.py`, `samples=14`, `res=100`). ~100 s of video takes about 2–3 hours; runs queue, never cancel each other.
   It commits anim3d/video/<id>.mp4 and <id>.json (with end_level).
 
 ## Steps
