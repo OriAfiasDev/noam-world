@@ -1,5 +1,5 @@
 {
- "noam_level": 3,
+ "noam_level": 4,
  "next_long": 3,
  "next_short": 2,
  "timezone": "Asia/Jerusalem",
@@ -12,6 +12,6 @@
   "daily_3d": "17:00"
  },
  "format": "3d",
- "next_3d": 3,
- "note": "e3d001 ends at level 3 (Roi slap). Old 2D next_long/next_short unused."
+ "next_3d": 4,
+ "note": "e3d003 ends at level 4 (milk carton). Used situations: floating Maayan, blink-for-money, forbidden word."
 }

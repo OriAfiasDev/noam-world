@@ -83,5 +83,18 @@
   "media": "https://media.zernio.com/media/1798540358604_951786c66fd603ad_noam-e3d002.mp4",
   "title": "איך לומדים למצמץ? נועם צריך חמישים שקל | העולם של נועם",
   "situation": "Noam wants 50 shekels for a bouncy ball, tries to learn to blink; dad wrong rule; Maayan: Yoav shares coins"
+ },
+ {
+  "id": "e3d003",
+  "format": "3d",
+  "duration": 104.0,
+  "start_level": 3,
+  "end_level": 4,
+  "status": "scheduled",
+  "scheduledFor": "2026-12-31T17:00 Asia/Jerusalem",
+  "zernioPostId": "6b34df7c0831efe05535ac07",
+  "media": "https://media.zernio.com/media/1798627170637_83ad8eae593d5091_e3d003.mp4",
+  "title": "המילה האסורה! מי יגיד אותה ראשון? | העולם של נועם",
+  "situation": "Forbidden word 'clean': Roi tricks Noam into saying it (freeze a minute); Maayan tricks Roi into saying it; Roi slaps Noam after, level 3->4 (milk carton)"
  }
 ]
