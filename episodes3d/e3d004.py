@@ -34,7 +34,7 @@ EP = dict(
     dict(say=['roi', 'אולי.'], to='noam', cam='close'),
     dict(say=['noam', 'אולי זה כמעט כן!'], to='yoav', do='jump', cam='two'),
     dict(say=['roi', 'אולי מחר.'], to='noam', do='laugh', cam='close'),
-    dict(walk='roi', to=(3.4, 8.2), run=False),
+    dict(walk='roi', to=(-3.4, 8.6), run=False),
     dict(say=['noam', 'אולי מחר. זה הכי קרוב שהגעתי אי פעם.'], to='cam', do='shrug', cam='close'),
     dict(say=['noam', 'זהו, זה היה היום שלי. נתראה מחר. ו... אל תלחצו על הכפתור.'], to='cam', do='wave', cam='close'),
   ]),
