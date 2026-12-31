@@ -77,12 +77,13 @@
   "duration": 100.0,
   "start_level": 3,
   "end_level": 3,
-  "status": "scheduled",
+  "status": "published",
   "scheduledFor": "2026-12-30T17:00 Asia/Jerusalem",
   "zernioPostId": "6b338c8361c420e0ed6b4149",
   "media": "https://media.zernio.com/media/1798540358604_951786c66fd603ad_noam-e3d002.mp4",
   "title": "איך לומדים למצמץ? נועם צריך חמישים שקל | העולם של נועם",
-  "situation": "Noam wants 50 shekels for a bouncy ball, tries to learn to blink; dad wrong rule; Maayan: Yoav shares coins"
+  "situation": "Noam wants 50 shekels for a bouncy ball, tries to learn to blink; dad wrong rule; Maayan: Yoav shares coins",
+  "youtubeId": "1zrXjvtDjyU"
  },
  {
   "id": "e3d003",
@@ -96,5 +97,18 @@
   "media": "https://media.zernio.com/media/1798627170637_83ad8eae593d5091_e3d003.mp4",
   "title": "המילה האסורה! מי יגיד אותה ראשון? | העולם של נועם",
   "situation": "Forbidden word 'clean': Roi tricks Noam into saying it (freeze a minute); Maayan tricks Roi into saying it; Roi slaps Noam after, level 3->4 (milk carton)"
+ },
+ {
+  "id": "e3d004",
+  "format": "3d",
+  "duration": 97.9,
+  "start_level": 4,
+  "end_level": 4,
+  "status": "scheduled",
+  "scheduledFor": "2027-01-01T17:00 Asia/Jerusalem",
+  "zernioPostId": "6b362fa8bd31944567081fbf",
+  "media": "https://media.zernio.com/media/1798713228813_cad0ef490e16decc_e3d004.mp4",
+  "title": "רועי לא יכול להגיד לא! היום הכי טוב של נועם | העולם של נועם",
+  "situation": "Three no's a day (rule 8): dad wastes his; Roi used his by 8am, every no becomes maybe; Noam asks for sorry, gets 'maybe tomorrow'. No slap."
  }
 ]
