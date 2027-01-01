@@ -23,6 +23,7 @@ EP = dict(
     dict(say=['noam', 'יואב, אל תצחק. מעיין התעטשה עליי.'], voice='maayan', to='yoav'),
     dict(say=['yoav', 'חה חה! אתה נשמע בדיוק כמו אחותך!'], to='noam', do='laugh', cam='two'),
     dict(do='coin', who='yoav'),
+    dict(say=['noam', 'כל צחוק שלו זה עוד מצמוץ, וכל מצמוץ זה עוד שקל. הוא מיליונר.'], voice='maayan', to='cam', cam='close'),
     dict(walk='roi', to=(-1.0, 6.35), run=False),
     dict(say=['roi', 'מה זה הקול הזה, נועם?'], to='noam', cam='two'),
     dict(say=['noam', 'רועי, אל תעמוד כל כך קרוב. אני עדיין קצת...'], voice='maayan', to='roi', do='look_up'),
