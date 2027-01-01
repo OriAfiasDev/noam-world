@@ -10,7 +10,7 @@ def lines(path):
     for sc in m.EP['scenes']:
         for b in sc['beats']:
             if 'say' in b:
-                yield b['say'][0], spoken_text(b['say'])
+                yield b.get('voice', b['say'][0]), spoken_text(b['say'])
 
 async def make(cfg, text, out, sem):
     import edge_tts

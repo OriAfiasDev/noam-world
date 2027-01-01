@@ -36,7 +36,7 @@ def plan():
             d = dict(b); d['scene'] = si; d['t0'] = t
             dur = 0.0
             if 'say' in b:
-                a = A.tts(b['say'][0], spoken_text(b['say']))[0]
+                a = A.tts(b.get('voice', b['say'][0]), spoken_text(b['say']))[0]  # 'voice': sneeze swaps voices
                 d['audio'] = a; voice.append((t + 0.05, a)); dur = max(dur, len(a) / A.SR + b.get('gap', 0.3))
             if 'walk' in b:
                 p0 = pos[b['walk']]; p1 = tuple(b['to']); dist = math.dist(p0, p1)
