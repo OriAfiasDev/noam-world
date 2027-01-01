@@ -91,12 +91,13 @@
   "duration": 104.0,
   "start_level": 3,
   "end_level": 4,
-  "status": "scheduled",
+  "status": "published",
   "scheduledFor": "2026-12-31T17:00 Asia/Jerusalem",
   "zernioPostId": "6b34df7c0831efe05535ac07",
   "media": "https://media.zernio.com/media/1798627170637_83ad8eae593d5091_e3d003.mp4",
   "title": "המילה האסורה! מי יגיד אותה ראשון? | העולם של נועם",
-  "situation": "Forbidden word 'clean': Roi tricks Noam into saying it (freeze a minute); Maayan tricks Roi into saying it; Roi slaps Noam after, level 3->4 (milk carton)"
+  "situation": "Forbidden word 'clean': Roi tricks Noam into saying it (freeze a minute); Maayan tricks Roi into saying it; Roi slaps Noam after, level 3->4 (milk carton)",
+  "youtubeId": "43EuUqm6_Mw"
  },
  {
   "id": "e3d004",
@@ -110,5 +111,18 @@
   "media": "https://media.zernio.com/media/1798713228813_cad0ef490e16decc_e3d004.mp4",
   "title": "רועי לא יכול להגיד לא! היום הכי טוב של נועם | העולם של נועם",
   "situation": "Three no's a day (rule 8): dad wastes his; Roi used his by 8am, every no becomes maybe; Noam asks for sorry, gets 'maybe tomorrow'. No slap."
+ },
+ {
+  "id": "e3d005",
+  "format": "3d",
+  "duration": 95.3,
+  "start_level": 4,
+  "end_level": 4,
+  "status": "scheduled",
+  "scheduledFor": "2027-01-02T17:00 Asia/Jerusalem",
+  "zernioPostId": "6b377f72e5b25d05a7a1735f",
+  "media": "https://media.zernio.com/media/1798799184379_11127372fd84cfd2_e3d005.mp4",
+  "title": "אפצ׳י! כולם החליפו קולות | העולם של נועם",
+  "situation": "Sneeze swaps voices (rule 11): Maayan sneezes on Noam, Noam sneezes on Roi; Roi threatens in Maayan's voice, Yoav laughs and floats (rule 10). No slap."
  }
 ]

@@ -42,3 +42,6 @@ clone at /home/user/noam-world.
    NEVER account 6b1f03cb1f66a183c534111a (Blorp Toons). Ori (Dec 28): never ask approval for videos.
 8. Update data/log.json and data/state.json (noam_level = end_level from the json, next_3d), commit, push.
    If the render fails or can't finish, say so to the coordinator; the buffer covers one day.
+
+- A beat can take `voice='<char>'` to speak with another character's voice (used for the sneeze voice-swap rule).
+- Camera: a walk beat uses the 'follow' camera unless it has `cam=`. In the street, send exits toward -x (e.g. (-3.4, 8.6)); if someone is floating nearby, give the walk `cam='wide'`.
