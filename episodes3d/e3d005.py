@@ -32,7 +32,7 @@ EP = dict(
     dict(say=['roi', 'נועם! אני הולך לתת לך סטירה!'], voice='maayan', to='noam', do='point', cam='two'),
     dict(say=['yoav', 'חה חה חה! רועי נשמע כמו ילדה קטנה!'], to='roi', do=['laugh', ('float', 'yoav')], cam='wide'),
     dict(say=['roi', 'אני הולך הביתה. ואל תספרו לאף אחד.'], voice='maayan', to='noam', do='shake', cam='close'),
-    dict(walk='roi', to=(-3.4, 8.6), run=False),
+    dict(walk='roi', to=(-3.4, 8.6), run=False, cam='wide'),
     dict(say=['noam', 'אז ככה. יואב מרחף, רועי נשמע כמו מעיין, ואני נשמע כמו רועי.'], voice='roi', to='cam', do='shrug', cam='close'),
     dict(say=['noam', 'זהו, זה היה היום שלי. נתראה מחר. ו... אל תלחצו על הכפתור.'], voice='roi', to='cam', do='wave', cam='close'),
   ]),
