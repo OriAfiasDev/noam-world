@@ -105,12 +105,13 @@
   "duration": 97.9,
   "start_level": 4,
   "end_level": 4,
-  "status": "scheduled",
+  "status": "published",
   "scheduledFor": "2027-01-01T17:00 Asia/Jerusalem",
   "zernioPostId": "6b362fa8bd31944567081fbf",
   "media": "https://media.zernio.com/media/1798713228813_cad0ef490e16decc_e3d004.mp4",
   "title": "רועי לא יכול להגיד לא! היום הכי טוב של נועם | העולם של נועם",
-  "situation": "Three no's a day (rule 8): dad wastes his; Roi used his by 8am, every no becomes maybe; Noam asks for sorry, gets 'maybe tomorrow'. No slap."
+  "situation": "Three no's a day (rule 8): dad wastes his; Roi used his by 8am, every no becomes maybe; Noam asks for sorry, gets 'maybe tomorrow'. No slap.",
+  "youtubeId": "mhJonBIH2Oc"
  },
  {
   "id": "e3d005",
@@ -124,5 +125,18 @@
   "media": "https://media.zernio.com/media/1798799184379_11127372fd84cfd2_e3d005.mp4",
   "title": "אפצ׳י! כולם החליפו קולות | העולם של נועם",
   "situation": "Sneeze swaps voices (rule 11): Maayan sneezes on Noam, Noam sneezes on Roi; Roi threatens in Maayan's voice, Yoav laughs and floats (rule 10). No slap."
+ },
+ {
+  "id": "e3d006",
+  "format": "3d",
+  "duration": 91.2,
+  "start_level": 4,
+  "end_level": 4,
+  "status": "scheduled",
+  "scheduledFor": "2027-01-03T17:00 Asia/Jerusalem",
+  "zernioPostId": "6b38cf74636e5b85dadb5cdd",
+  "media": "https://media.zernio.com/media/1798885203508_631b6383c9749e61_e3d006.mp4",
+  "title": "יום הולדת רק בשאלות! מה מעיין רוצה? | העולם של נועם",
+  "situation": "Maayan's 7th birthday, questions only (rule 14); her gift wish is Roi saying sorry; Roi says it but Noam isn't in sync, so no reconciliation. No slap."
  }
 ]

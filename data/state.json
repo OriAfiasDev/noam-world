@@ -12,6 +12,6 @@
   "daily_3d": "17:00"
  },
  "format": "3d",
- "next_3d": 6,
- "note": "e3d005 ends at level 4 (milk carton). Used situations: floating Maayan, blink-for-money, forbidden word, three no's, sneeze voice swap. Beats take voice='<char>' to override the voice."
+ "next_3d": 7,
+ "note": "e3d006 ends at level 4 (milk carton). Maayan is now 7 (birthday in e3d006). Used: floating Maayan, blink-for-money, forbidden word, three no's, sneeze voice swap, birthday questions."
 }
