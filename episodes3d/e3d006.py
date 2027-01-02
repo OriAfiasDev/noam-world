@@ -35,6 +35,7 @@ EP = dict(
     dict(say=['roi', 'פספסת. זה היה חד פעמי.'], to='noam', do='laugh', cam='close'),
     dict(say=['maayan', 'למה אתם כאלה מסובכים?'], to='roi', do='shake', cam='two'),
     dict(say=['noam', 'אז אני עדיין בגובה של קרטון חלב. אבל רועי אמר סליחה. זה כמעט.'], to='cam', do='shrug', cam='close'),
+    dict(say=['maayan', 'ועכשיו אפשר לאכול עוגה?'], to='noam', do='jump', cam='two'),
     dict(say=['noam', 'זהו, זה היה היום שלי. נתראה מחר. ו... אל תלחצו על הכפתור.'], to='cam', do='wave', cam='close'),
   ]),
  ])
